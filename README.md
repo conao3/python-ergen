@@ -1,9 +1,14 @@
-# ergen
+<p align="center"><img src="docs/assets/banner.png" alt="ergen: Make database diagrams from one simple YAML file" width="880"></p>
+
+<p align="center"><strong>Make database diagrams from one simple YAML file</strong></p>
+
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/python-ergen" alt="License"></a> <a href="https://github.com/conao3/python-ergen/stargazers"><img src="https://img.shields.io/github/stars/conao3/python-ergen?style=flat" alt="GitHub stars"></a></p>
+
+<p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#license">License</a></p>
+
+<h1>ergen</h1>
 
 A command-line tool for generating Entity-Relationship Diagrams from YAML definitions.
-
-[![License](https://img.shields.io/github/license/conao3/python-ergen.svg?style=flat-square)](https://github.com/conao3/python-ergen/blob/master/LICENSE)
-[![Release](https://img.shields.io/github/tag/conao3/python-ergen.svg?style=flat-square)](https://github.com/conao3/python-ergen/releases)
 
 ## Overview
 
