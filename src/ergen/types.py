@@ -27,7 +27,11 @@ class ColumnType(CamelModel):
     type_arg1: str | None = None
     type_arg2: str | None = None
     nullable: bool = False
-    primary_key: bool = False
+    primary_key: bool = pydantic.Field(
+        default=False,
+        alias="PrimaryKey",
+        validation_alias=pydantic.AliasChoices("PrimaryKey", "IsPrimaryKey"),
+    )
     foreign_key: ForeignKeyType | None = None
     unique: bool = False
     default: str = default_none
@@ -43,3 +47,45 @@ class ErdType(CamelModel):
     version: float
     tables: list[TableType]
     title: str | None = None
+
+
+def schema_issues(data: ErdType) -> list[str]:
+    """Find duplicate names and unresolved references in source order."""
+    issues = []
+    table_columns: dict[str, set[str]] = {}
+
+    for table in data.tables:
+        if table.name in table_columns:
+            issues.append(f"duplicate table name {table.name!r}")
+        known_columns = table_columns.setdefault(table.name, set())
+        columns: set[str] = set()
+        for column in table.columns:
+            if column.name in columns:
+                issues.append(
+                    f"duplicate column {column.name!r} in table {table.name!r}"
+                )
+            columns.add(column.name)
+        known_columns.update(columns)
+
+    for table in data.tables:
+        for column in table.columns:
+            target = column.foreign_key
+            if target is None:
+                continue
+            location = f"table {table.name!r}, column {column.name!r}"
+            if target.ref_table not in table_columns:
+                issues.append(
+                    f"{location} references unknown table "
+                    f"{target.ref_table!r}"
+                )
+            elif (
+                target.ref_column is not None
+                and target.ref_column not in table_columns[target.ref_table]
+            ):
+                issues.append(
+                    f"{location} references unknown column "
+                    f"{target.ref_column!r}"
+                    f" in table {target.ref_table!r}"
+                )
+
+    return issues

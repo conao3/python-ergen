@@ -19,7 +19,8 @@ ergen simplifies database documentation by generating ERD diagrams from a single
 - Define database schemas in human-readable YAML
 - Generate Graphviz DOT files for ER diagrams
 - Support for foreign key relationships with automatic edge rendering
-- Column type annotations and constraints
+- Show column types and type arguments
+- Validate table names, column names, and foreign-key targets before rendering
 
 ## Installation
 
@@ -40,6 +41,10 @@ poetry add ergen
 ```bash
 ergen er schema.yaml
 ```
+
+The command writes DOT to standard output. Pass `-` as the input path to read
+YAML from standard input, for example `ergen er - < schema.yaml`. The same
+input convention works with `validate` and `ping`.
 
 ### YAML Schema Format
 
@@ -79,6 +84,23 @@ tables:
         nullable: true
 ```
 
+The YAML accepts both snake_case names (such as `ref_table`) and their
+PascalCase equivalents (such as `RefTable`). Use `ref_column` to point a
+foreign key at a particular column, or omit it to point at the table as a whole.
+The DVD rental example in [sample/dvdrental/erd.yml](sample/dvdrental/erd.yml)
+uses the PascalCase form.
+
+### Validating Schemas
+
+```bash
+ergen validate schema.yaml
+```
+
+This command checks the YAML shape and required fields, then reports duplicate
+table/column names and references to missing tables or columns. It exits with
+status 1 when validation fails. Use it before rendering in scripts or CI;
+`ergen er` still accepts partial diagrams with unresolved references.
+
 ### Generating Diagrams
 
 Generate a DOT file and render it with Graphviz:
@@ -90,11 +112,15 @@ dot -Tpng schema.dot -o schema.png
 
 ## Requirements
 
-- Python 3.9 or higher
+- Python 3.11 or higher
+- Graphviz is only required to render DOT files as images, not
+  to generate DOT.
 
 ## Contributing
 
-Contributions are welcome. Feel free to open issues for bug reports or feature requests, and submit pull requests for improvements.
+With the Poetry dependencies installed, run `make lint` and `make test`.
+`make build` creates the wheel and source distribution. Tests do not need
+network access; the Graphviz integration test is skipped if `dot` is absent.
 
 ## License
 

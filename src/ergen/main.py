@@ -1,22 +1,39 @@
+from html import escape
+from pathlib import Path
+import re
+
 import jinja2
-import pathlib
+
 from . import types
 
-current_dir = pathlib.Path(__file__).resolve().parent
+_PORT_PREFIX = "_ergen_port_"
+_SIMPLE_PORT = re.compile(r"[A-Za-z0-9_]+")
 
+
+def _dot_string(value: str) -> str:
+    """Quote a DOT identifier or label, preserving literal backslashes."""
+    value = value.replace("\\", "\\\\").replace('"', '\\"')
+    value = value.replace("\r\n", "\n").replace("\r", "\n")
+    return '"' + value.replace("\n", r"\n") + '"'
+
+
+def _port(value: str) -> str:
+    """Keep plain port names; encode names Graphviz may parse as syntax."""
+    if _SIMPLE_PORT.fullmatch(value) and not value.startswith(_PORT_PREFIX):
+        return value
+    return _PORT_PREFIX + value.encode("utf-8").hex()
+
+
+current_dir = Path(__file__).resolve().parent
 fileSystemLoader = jinja2.FileSystemLoader(searchpath=current_dir / "template")
 env = jinja2.Environment(loader=fileSystemLoader)
+env.filters.update(dot_string=_dot_string, html_text=escape, port_name=_port)
 
 
-def main(data: types.ErdType):
-    template = env.get_template('erd.dot.jinja')
-    return template.render(**data.model_dump())
+def main(data: types.ErdType) -> str:
+    return generate_erd(data)
 
 
 def generate_erd(data: types.ErdType) -> str:
-    template = env.get_template('erd.dot.jinja')
+    template = env.get_template("erd.dot.jinja")
     return template.render(**data.model_dump())
-
-
-if __name__ == "__main__":
-    main()
