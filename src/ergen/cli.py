@@ -22,7 +22,7 @@ def _load_yaml(input_file: str):
             return yaml.safe_load(sys.stdin)
         with open(input_file, encoding="utf-8") as stream:
             return yaml.safe_load(stream)
-    except (OSError, UnicodeError, yaml.YAMLError) as exc:
+    except (OSError, ValueError, yaml.YAMLError) as exc:
         _fail(input_file, str(exc))
 
 

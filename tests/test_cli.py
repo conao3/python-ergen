@@ -125,3 +125,13 @@ Tables:
     assert '"users" -> "posts":"user_id"' in diagram.stdout
     assert '"posts":"id" -> "posts":"previous"' in diagram.stdout
     assert ':"None"' not in diagram.stdout
+
+
+@pytest.mark.parametrize("command", ["er", "validate", "ping"])
+def test_invalid_yaml_date_reports_input_error(command):
+    source = "version: 1\ntitle: 2025-02-30\ntables: []\n"
+    result = runner.invoke(app, [command, "-"], input=source)
+    assert result.exit_code == 1
+    assert result.stdout == ""
+    assert "Error in standard input:" in result.stderr
+    assert "day" in result.stderr and "range" in result.stderr

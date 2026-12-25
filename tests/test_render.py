@@ -25,6 +25,7 @@ def punctuation_schema():
                             "type_arg1": type_arg,
                             "type_arg2": 0,
                         },
+                        {"name": r"user\N", "type": r"type\G"},
                         {"name": "_ergen_port_6b65793a206964", "type": "INT"},
                     ],
                 },
@@ -53,6 +54,8 @@ def test_quoted_dot_and_escaped_html_labels(punctuation_schema):
     assert title in output
     assert "authors &amp; &quot;friends&quot;:archive" in output
     assert "List&lt;T&gt;(x&amp;y, 0)" in output
+    assert r"user\\N" in output
+    assert r"type\\G" in output
     assert "author&amp;name" in output
     assert 'port="_ergen_port_6b65793a206964"' in output
     assert 'port="_ergen_port_5f657267656e5f706f72745f' in output
@@ -73,6 +76,8 @@ def test_graphviz_renders_labels_and_ports(punctuation_schema):
     )
     assert result.stderr == ""
     assert 'class="edge"' in result.stdout
+    assert r"user\N" in result.stdout
+    assert r"type\G" in result.stdout
     assert "Second line" in result.stdout
     assert r"\N" in result.stdout
 
