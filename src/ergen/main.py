@@ -12,6 +12,8 @@ _SIMPLE_PORT = re.compile(r"[A-Za-z0-9_]+")
 
 def _dot_string(value: str) -> str:
     """Quote a DOT identifier or label, preserving literal backslashes."""
+    if "\0" in value:
+        raise ValueError(f"DOT strings cannot contain NUL: {value!r}")
     value = value.replace("\\", "\\\\").replace('"', '\\"')
     value = value.replace("\r\n", "\n").replace("\r", "\n")
     return '"' + value.replace("\n", r"\n") + '"'

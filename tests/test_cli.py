@@ -135,3 +135,15 @@ def test_invalid_yaml_date_reports_input_error(command):
     assert result.stdout == ""
     assert "Error in standard input:" in result.stderr
     assert "day" in result.stderr and "range" in result.stderr
+
+
+def test_er_rejects_nul_but_keeps_literal_backslash_in_title():
+    source = 'version: 1\ntitle: "{}"\ntables: []\n'
+    result = runner.invoke(app, ["er", "-"], input=source.format(r"a\0b"))
+    assert result.exit_code == 1
+    assert result.stdout == ""
+    assert "Error in standard input:" in result.stderr
+    assert r"cannot contain NUL: 'a\x00b'" in result.stderr
+    literal = runner.invoke(app, ["er", "-"], input=source.format(r"a\\0b"))
+    assert literal.exit_code == 0
+    assert r'label="a\\0b"' in literal.stdout

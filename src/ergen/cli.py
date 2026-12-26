@@ -55,7 +55,12 @@ def er(
     input_file: str = typer.Argument(..., help="YAML file, or - for stdin"),
 ):
     """Generate an entity-relationship diagram in Graphviz DOT."""
-    typer.echo(main.generate_erd(_load_schema(input_file)))
+    data = _load_schema(input_file)
+    try:
+        diagram = main.generate_erd(data)
+    except ValueError as exc:
+        _fail(input_file, str(exc))
+    typer.echo(diagram)
 
 
 @app.command()
