@@ -1,0 +1,27 @@
+{
+  "base": "c98fb71e0354ac3bb463a88e6f6a553f4c43b921",
+  "environment": "Codex Cloud, CPython 3.12.14, Poetry lock versions for runtime and pytest, Graphviz 2.42.4",
+  "command": "make test PYTHON=/tmp/ergen26912/bin/python",
+  "clock": "perf_counter_ns around each sequential subprocess including make and startup",
+  "wall_ns": [
+    1706879074,
+    645091001,
+    646407496,
+    674682237,
+    528669161,
+    529043792,
+    618921099,
+    675908070,
+    689935853,
+    590344448
+  ],
+  "median_ns": 645749248.5,
+  "runs": 10,
+  "per_run": {
+    "exit_code": 0,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0
+  },
+  "observed_flakes": []
+}

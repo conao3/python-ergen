@@ -1,0 +1,38 @@
+{
+  "stage": 1,
+  "base": "c98fb71e0354ac3bb463a88e6f6a553f4c43b921",
+  "reviewed": [
+    "src/ergen/cli.py",
+    "src/ergen/main.py",
+    "src/ergen/types.py",
+    "src/ergen/template/erd.dot.jinja",
+    "tests/test_cli.py",
+    "tests/test_render.py"
+  ],
+  "findings": [
+    {
+      "id": "S1",
+      "category": "redundant_wrapper",
+      "location": "src/ergen/main.py:40-41",
+      "evidence": "main forwards its only argument to generate_erd. Public compatibility is tested in tests/test_render.py."
+    },
+    {
+      "id": "S2",
+      "category": "duplicated_logic",
+      "location": "src/ergen/cli.py:45,55,63",
+      "evidence": "Three commands repeat the same required input_file argument and help text."
+    },
+    {
+      "id": "S3",
+      "category": "bug",
+      "location": "src/ergen/main.py:13-17",
+      "evidence": "An escaped YAML NUL in title survives DOT quoting. er exits 0 and dot -Tsvg exits 1."
+    }
+  ],
+  "no_findings": [
+    "unfailable_tests",
+    "comments_repeating_code",
+    "dead_legacy_paths",
+    "fixed_sleeps"
+  ]
+}
