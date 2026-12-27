@@ -1,131 +1,58 @@
 <p align="center"><img src="docs/assets/banner.png" alt="ergen: Make database diagrams from one simple YAML file" width="880"></p>
-
 <p align="center"><strong>Make database diagrams from one simple YAML file</strong></p>
-
 <p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/python-ergen" alt="License"></a> <a href="https://github.com/conao3/python-ergen/stargazers"><img src="https://img.shields.io/github/stars/conao3/python-ergen?style=flat" alt="GitHub stars"></a></p>
-
 <p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#license">License</a></p>
 
-<h1>ergen</h1>
-
-A command-line tool for generating Entity-Relationship Diagrams from YAML definitions.
-
-## Overview
-
-ergen simplifies database documentation by generating ERD diagrams from a single YAML source file. Define your tables and relationships in YAML, and ergen outputs Graphviz DOT format that can be rendered into visual diagrams.
-
-## Features
-
-- Define database schemas in human-readable YAML
-- Generate Graphviz DOT files for ER diagrams
-- Support for foreign key relationships with automatic edge rendering
-- Show column types and type arguments
-- Validate table names, column names, and foreign-key targets before rendering
+Maintaining database entity-relationship diagrams by hand in GUI tools makes schema diffs hard to review in version control. `ergen` is a Typer CLI that reads a declarative YAML schema definition and emits Graphviz DOT output so you can render diagrams directly from source files.
 
 ## Installation
 
-```bash
-pip install ergen
-```
-
-Or with Poetry:
+Clone the repository and install with Poetry (make sure Graphviz `dot` is installed if you want to render PNG or SVG images):
 
 ```bash
-poetry add ergen
+git clone https://github.com/conao3/python-ergen.git
+cd python-ergen
+poetry install
 ```
 
 ## Usage
 
-### Basic Command
+Generate Graphviz DOT output from a YAML schema and pipe it into `dot`:
 
 ```bash
-ergen er schema.yaml
+poetry run ergen er sample/dvdrental/erd.yml | dot -Tpng > erd.png
 ```
 
-The command writes DOT to standard output. Pass `-` as the input path to read
-YAML from standard input, for example `ergen er - < schema.yaml`. The same
-input convention works with `validate` and `ping`.
-
-### YAML Schema Format
-
-Define your database schema in YAML:
-
-```yaml
-version: 1.0
-title: "My Database Schema"
-tables:
-  - name: users
-    columns:
-      - name: id
-        type: INTEGER
-        primary_key: true
-      - name: email
-        type: VARCHAR
-        type_arg1: 255
-        unique: true
-      - name: created_at
-        type: TIMESTAMP
-
-  - name: posts
-    columns:
-      - name: id
-        type: INTEGER
-        primary_key: true
-      - name: user_id
-        type: INTEGER
-        foreign_key:
-          ref_table: users
-          ref_column: id
-      - name: title
-        type: VARCHAR
-        type_arg1: 200
-      - name: content
-        type: TEXT
-        nullable: true
-```
-
-The YAML accepts both snake_case names (such as `ref_table`) and their
-PascalCase equivalents (such as `RefTable`). Use `ref_column` to point a
-foreign key at a particular column, or omit it to point at the table as a whole.
-The DVD rental example in [sample/dvdrental/erd.yml](sample/dvdrental/erd.yml)
-uses the PascalCase form.
-
-### Validating Schemas
+Read from standard input with `-`:
 
 ```bash
-ergen validate schema.yaml
+cat schema.yml | poetry run ergen er - | dot -Tsvg > erd.svg
 ```
 
-This command checks the YAML shape and required fields, then reports duplicate
-table/column names and references to missing tables or columns. It exits with
-status 1 when validation fails. Use it before rendering in scripts or CI;
-`ergen er` still accepts partial diagrams with unresolved references.
-
-### Generating Diagrams
-
-Generate a DOT file and render it with Graphviz:
+Validate a schema file or check parsing with `ping`:
 
 ```bash
-ergen er schema.yaml > schema.dot
-dot -Tpng schema.dot -o schema.png
+poetry run ergen validate sample/dvdrental/erd.yml
+poetry run ergen ping sample/dvdrental/erd.yml
 ```
 
-## Requirements
+Example DOT excerpt from `ergen er`:
 
-- Python 3.11 or higher
-- Graphviz is only required to render DOT files as images, not
-  to generate DOT.
+```dot
+digraph ERD {
+  rankdir=LR;
+  "actor" [shape=none, label=<...>]
+  "film_actor" -> "actor" [arrowhead=crow];
+}
+```
 
-## Contributing
+## Commands and Schema Format
 
-With the Poetry dependencies installed, run `make lint` and `make test`.
-`make build` creates the wheel and source distribution. Tests do not need
-network access; the Graphviz integration test is skipped if `dot` is absent.
+- `ergen er <path|->`: emit a Graphviz DOT entity-relationship diagram
+- `ergen validate <path|->`: validate YAML schema structure
+- `ergen ping <path|->`: verify that a schema file loads cleanly
+- Accepts both `snake_case` and `PascalCase` schema keys; see `sample/dvdrental/erd.yml` for a complete example
 
 ## License
 
-Apache License 2.0 - see [LICENSE](LICENSE) for details.
-
-## Author
-
-Naoya Yamashita ([@conao3](https://github.com/conao3))
+Apache-2.0. See [LICENSE](LICENSE) for details.
